@@ -1,3 +1,5 @@
+## ¿Qué es?
+
 La idea de este patrón de diseño es evitar que en una transacción (sea modificación, creación, eliminación), el  siste-
 
 ma entre más de una vez en una consulta.
