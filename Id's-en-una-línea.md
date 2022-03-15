@@ -1,6 +1,8 @@
-Esta entrada explica como tener un set de Id's de un objeto en una sola línea de código, cabe resaltar que
+Esta entrada explica como tener un set de Id's de un objeto en una sola línea de código, cabe re-
 
-esto es un resumen del blog original de Elkin de Salesforce en español que se puede encontrar [aquí](https://salesforceenespanol.medium.com/c%C3%B3mo-obtener-set-de-ids-en-una-sola-l%C3%ADnea-de-c%C3%B3digo-759463264188)
+saltar que esto es un resumen del blog original de Elkin  **Salesforce en español** que se puede en-
+
+contrar [aquí](https://salesforceenespanol.medium.com/c%C3%B3mo-obtener-set-de-ids-en-una-sola-l%C3%ADnea-de-c%C3%B3digo-759463264188)
 
 ## Forma convencional:
 
