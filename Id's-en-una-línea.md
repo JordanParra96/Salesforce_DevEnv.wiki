@@ -4,7 +4,7 @@ saltar que esto es un resumen del blog original de Elkin  **Salesforce en españ
 
 contrar [aquí](https://salesforceenespanol.medium.com/c%C3%B3mo-obtener-set-de-ids-en-una-sola-l%C3%ADnea-de-c%C3%B3digo-759463264188)
 
-## Forma convencional:
+## Forma convencional
 
 Normalmente si se quiere tener solo los Id's de un objeto específico lo que se hace es lo siguiente:
 
@@ -24,7 +24,7 @@ ga el Id de cada uno de los elementos a la lista `set<Id>` creada para ese fin:
        objIds.add(obj.Id);
      }
 
-## Forma óptima:
+## Forma óptima
 
 La forma en la que se realiza esta asignación de Id's correctamente, en una sola línea de código es
 
