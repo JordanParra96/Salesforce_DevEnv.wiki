@@ -16,11 +16,21 @@ Posteriormente, se crea una variable de tipo List<relatedObject> que se va a rec
 
 no es necesario crearla sino enviarla directamente en el for:
 
-`List<relatedObject> lstObj= [SELECT Id, Name FROM relatedObject WHERE...];`
+`List<relatedObject> lstRelatedObj= [SELECT Id, Name FROM relatedObject WHERE...];`
 
-Ahora, se realiza un for para poder recorrer dicha lista, o como dije anteriormente, en la misma definición del for hacer la consulta:
+Ahora, se realiza un for para poder recorrer dicha lista, o como dije anteriormente, en la misma definición del **for** ha-
 
-`for (relatedObject relObj: lstObj)`
+cer la consulta:
 
+`for (relatedObject relObj: lstRelatedObj)`
 
+Una vez dentro del for, se debe hacer una validación preguntando si el mapa creado `mapRelatedObject` contiene de
+
+llave el Id del objeto principal (relacionado con el objeto hijo que estamos recorriendo), si es así, nos ubicamos  en 
+
+esa posición y agregamos el valor a la lista de dicha llave:
+
+            if (mapRelatedObject.containsKey(relObj.parentId)) {
+                mapRelatedObject.get(relObj.parentId).add(relObj);
+            }...
 
