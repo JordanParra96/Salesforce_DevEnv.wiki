@@ -49,9 +49,9 @@ El código completo al final queda de la siguiente manera:
             for (relatedObject relObj: [SELECT Id, Name FROM relatedObject WHERE...]) {
 
               if (mapRelatedObject.containsKey(relObj.parentId)) {
-                mapRelatedObject.get(relObj.parentId).add(relObj);
+                 mapRelatedObject.get(relObj.parentId).add(relObj);
               } else {
-                mapRelatedObject.put(relObj.parentId, new List <relatedObject> {relObj});
+                 mapRelatedObject.put(relObj.parentId, new List <relatedObject> {relObj});
               }
 
             }
