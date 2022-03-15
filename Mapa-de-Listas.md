@@ -6,7 +6,7 @@ tros relacionados; sin embargo, hacer esto puede resultar tedioso y no queda muy
 
 lo cual aqui se detalla un ejemplo para su uso.
 
-## Implementación:
+## Implementación
 
 Lo primero que hay que hacer es crear el mapa que va a contener la información que tendrá la siguiente estructura:
 
