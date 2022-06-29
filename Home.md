@@ -7,3 +7,5 @@ Bienvenido al repositorio de buenas prácticas y utilidades de Salesforce, a con
 - ### [Mapa de listas](https://github.com/JordanParra96/DevOrg/wiki/Mapa-de-Listas)
 
 - ### [Manejo de Reglas de Validación](https://github.com/JordanParra96/DevOrg/wiki/Manejo-de-Reglas-de-Validaci%C3%B3n)
+
+- ### [Message Service](https://github.com/JordanParra96/DevOrg/wiki/MessageService)
