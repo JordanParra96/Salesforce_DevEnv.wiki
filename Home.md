@@ -9,3 +9,5 @@ Bienvenido al repositorio de buenas prácticas y utilidades de Salesforce, a con
 - ### [Manejo de Reglas de Validación](https://github.com/JordanParra96/DevOrg/wiki/Manejo-de-Reglas-de-Validaci%C3%B3n)
 
 - ### [Message Service](https://github.com/JordanParra96/DevOrg/wiki/MessageService)
+
+- ### [Filter en JavaScript](https://github.com/JordanParra96/DevOrg/wiki/Filter-en-JavaScript)
