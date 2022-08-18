@@ -38,10 +38,10 @@ hacer lo siguiente:
 ## Forma óptima
 
 Utilizando el filter, se puede ahorrar la iteración y la condición, resumiendo todo en
-
+ 
 una sola línea como se muestra a continuación:
 
      handleRowActions(event){
-       let clickedValue = this.resultData.filter(item=>item.Id== event.target.dataset.id)[0];
+       let clickedValue = this.resultData.filter(item=>item.Id == event.target.dataset.id)[0];
        console.log('Campo2: ',clickedValue.Campo2);
      }
