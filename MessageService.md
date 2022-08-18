@@ -21,9 +21,9 @@ La implementación del MessageService se explica con los siguientes pasos:
         <version>47.0</version>
       </Package>
 
-   Una vez hecho el retrieve, aparecerá una nueva carpeta llamada `messageChannels`, dentro de esta, hay que crear un nuevo archivo con el
+   Una vez hecho el retrieve, aparecerá una nueva carpeta llamada `messageChannels`, dentro de esta, hay que crear un nuevo archivo con el siguiente 
 
-   siguiente formato:
+   formato:
 
       yourMessageChannelName.messageChannel-meta.xml
 
