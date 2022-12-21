@@ -13,3 +13,5 @@ Bienvenido al repositorio de buenas prácticas y utilidades de Salesforce, a con
 - ### [Filter en JavaScript](https://github.com/JordanParra96/DevOrg/wiki/Filter-en-JavaScript)
 
 - ### [Modal Pop-Up](https://github.com/JordanParra96/DevOrg/wiki/Modal-Pop-Up)
+
+- ### [Actualizar registros en LWC](https://github.com/JordanParra96/DevOrg/wiki/Actualizar-registros-en-LWC)
