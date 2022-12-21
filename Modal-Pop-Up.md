@@ -144,19 +144,19 @@ La implementación del Modal Pop-Up se explica con los siguientes pasos:
       export default class myParentLWC extends LightningElement {
         myModalResult;
 
-        handleModal(event){
-          this.myModalResult = myModalPopUp.open({
-                                                    size: 'small',
-                                                    variantType: 'brand-outline',
-                                                    description: 'Modal example',
-                                                    content: 'this is a modal example body',
-                                                    headerText: 'This is header',
-                                                    modalStyle: '--sds-c-modal-header-color-background: #fe9339;',
-                                                    btns: [
-                                                            { id: 'YES', label: 'YES' },
-                                                            { id: 'NO', label: 'NO' },
-                                                          ],
-                                               });
+        async handleModal(event){
+          this.myModalResult = await myModalPopUp.open({
+                                                          size: 'small',
+                                                          variantType: 'brand-outline',
+                                                          description: 'Modal example',
+                                                          content: 'this is a modal example body',
+                                                          headerText: 'This is header',
+                                                          modalStyle: '--sds-c-modal-header-color-background: #fe9339;',
+                                                          btns: [
+                                                                  { id: 'YES', label: 'YES' },
+                                                                  { id: 'NO', label: 'NO' },
+                                                                ],
+                                                     });
         }
         if (this.myModalResult == 'YES'){
           //haz algo
