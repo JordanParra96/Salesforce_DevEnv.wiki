@@ -18,4 +18,45 @@
 
       import ID_FIELD from '@salesforce/schema/Custom_Object__c.Id';
       import FIELD1_FIELD from '@salesforce/schema/Custom_Object__c.field1__c';
-      import FIELD2_FIELD from '@salesforce/schema/Custom_Object__c.field2__c'; 
+      import FIELD2_FIELD from '@salesforce/schema/Custom_Object__c.field2__c';
+
+   Luego, en el método, función o acción en el que se desee actualizar los campos, se declara una constante para guardar los campos de la
+
+   siguiente manera:
+
+      const fields = {};
+
+   Justo después se empieza a llenar el arreglo con cada uno de los campos y los valores que se desean colocar:
+   
+      fields[ID_FIELD.fieldApiName] = this.recordId;
+      fields[FIELD1_FIELD.fieldApiName] = 'field 1 updated';
+      fields[FIELD2_FIELD.fieldApiName] = 'field 2 updated';
+
+   Ahora se declara una nueva constante para asignar dicho arreglo:
+
+      const recordInput = { fields };
+
+   Y por último se usa la palabra reservada updateRecord y entre paréntesis la constante recordInput:
+
+      updateRecord(recordInput);
+
+   El código completo en el `LWC` queda de la siguiente manera:
+
+      import { LightningElement, api } from 'lwc';
+      import { updateRecord } from 'lightning/uiRecordApi';
+      import ID_FIELD from '@salesforce/schema/Custom_Object__c.Id';
+      import FIELD1_FIELD from '@salesforce/schema/Custom_Object__c.field1__c';
+      import FIELD2_FIELD from '@salesforce/schema/Custom_Object__c.field2__c';
+   
+      export default class myCustomLWC extends LightningElement {
+        @api recordId;
+
+        handleCustomEvent(event){
+          const fields = {};
+          fields[ID_FIELD.fieldApiName] = this.recordId;
+          fields[FIELD1_FIELD.fieldApiName] = 'field 1 updated';
+          fields[FIELD2_FIELD.fieldApiName] = 'field 2 updated';
+          const recordInput = { fields };
+          updateRecord(recordInput);
+        }
+      }
