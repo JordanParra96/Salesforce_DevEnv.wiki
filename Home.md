@@ -15,3 +15,5 @@ Bienvenido al repositorio de buenas prácticas y utilidades de Salesforce, a con
 - ### [Modal Pop-Up](https://github.com/JordanParra96/DevOrg/wiki/Modal-Pop-Up)
 
 - ### [Actualizar registros en LWC](https://github.com/JordanParra96/DevOrg/wiki/Actualizar-registros-en-LWC)
+
+- ### [CI/CD Pipeline](https://github.com/JordanParra96/Salesforce_DevEnv/wiki/CI-CD-Pipeline)
