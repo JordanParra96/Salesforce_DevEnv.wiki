@@ -1,90 +1,89 @@
 # CI/CD Pipeline
 
-## Descripción General
+## Overview
 
-Este proyecto implementa un pipeline de Integración Continua/Despliegue Continuo (CI/CD) utilizando **GitHub Actions**. El pipeline automatiza validaciones de código, pruebas y análisis de calidad para componentes Salesforce (Apex, LWC, Aura) y JavaScript.
+This project implements a Continuous Integration/Continuous Deployment (CI/CD) pipeline using **GitHub Actions**. The pipeline automates code validation, testing, and quality analysis for Salesforce components (Apex, LWC, Aura) and JavaScript.
 
-El pipeline consta de dos workflows principales:
+The pipeline consists of two main workflows:
 
-- **`CI`** - Se ejecuta en push a master
-- **`CI on PR`** - Se ejecuta en Pull Requests
+- **`CI`** - Runs on push to `master`
+- **`CI on PR`** - Runs on Pull Requests
 
 ---
 
-## Workflow: CI (Push a Master)
+## Workflow: CI (Push to Master)
 
-**Archivos:** `.github/workflows/ci.yml`
+**File:** `.github/workflows/ci.yml`
 
-Se ejecuta automáticamente cuando hay un push a la rama `master` (excepto cambios solo en `sfdx-project.json` o `README.md`).
+Runs automatically on push to the `master` branch (except when the only changes are to `sfdx-project.json` or `README.md`). It can also be triggered manually via `workflow_dispatch`.
 
-### Jobs del Pipeline CI
+### CI Pipeline Jobs
 
 #### 1. **format-lint-lwc-tests** 🧹
 
-Valida la calidad del código JavaScript y componentes LWC.
+Validates JavaScript code quality and LWC components.
 
-| Paso                     | Descripción                                         |
-| ------------------------ | --------------------------------------------------- |
-| **Checkout**             | Descarga el código del repositorio                  |
-| **Cache npm**            | Restaura `node_modules` si existe (optimiza tiempo) |
-| **Install dependencies** | Instala dependencias si no hay cache                |
-| **Prettier formatting**  | Verifica el formato del código                      |
-| **Lint LWC/Aura**        | Ejecuta ESLint en componentes LWC y Aura            |
-| **Jest unit tests**      | Ejecuta pruebas unitarias de LWC                    |
-| **Upload LWC coverage**  | Envía reporte de cobertura a Codecov                |
+| Step                      | Description                                          |
+| ------------------------- | ----------------------------------------------------- |
+| **Checkout**              | Checks out the repository code                        |
+| **Restore npm cache**     | Restores `node_modules` if it exists (speeds up runs) |
+| **Install dependencies**  | Installs dependencies if there was no cache hit        |
+| **Prettier formatting**   | Verifies code formatting with Prettier                 |
+| **Lint LWC/Aura**         | Runs ESLint on LWC and Aura components                 |
+| **Jest unit tests**       | Runs LWC unit tests with coverage                      |
+| **Upload LWC coverage**   | Uploads the coverage report to Codecov (flag `LWC`)    |
 
 #### 2. **developer-org-test** 🧪
 
-Valida y ejecuta pruebas del código Apex en una DevOrg.
+Validates and runs Apex code tests against a Dev Hub-scratch org authentication.
 
-| Paso                       | Descripción                                                 |
-| -------------------------- | ----------------------------------------------------------- |
-| **Checkout**               | Descarga el código                                          |
-| **Setup PMD**              | Instala herramienta de análisis estático                    |
-| **Apex PMD scan**          | Analiza clases Apex con ruleset personalizado               |
-| **Install Salesforce CLI** | Instala la CLI de Salesforce                                |
-| **Populate auth file**     | Crea archivo de autenticación con secreto `DEVHUB_SFDX_URL` |
-| **Authenticate Dev**       | Autentica contra DevHub                                     |
-| **Run Apex tests**         | Ejecuta todas las pruebas Apex                              |
-| **Delete coverage temp**   | Elimina archivo de cobertura que Codecov no parsea          |
-| **Upload Apex coverage**   | Envía reporte de cobertura a Codecov                        |
+| Step                       | Description                                                 |
+| -------------------------- | ------------------------------------------------------------ |
+| **Checkout**                | Checks out the code                                          |
+| **Setup PMD**               | Installs the static analysis tool                             |
+| **Apex PMD scan**           | Scans all Apex classes with the custom ruleset (`ruleset.xml`) |
+| **Install Salesforce CLI**  | Installs the Salesforce CLI (`sf`)                             |
+| **Populate auth file**      | Creates the auth file from the `DEVHUB_SFDX_URL` secret        |
+| **Authenticate Dev**        | Authenticates against the Dev Hub                              |
+| **Run Apex tests**          | Runs Apex tests with `sf apex test run -c -r human -d ./tests/apex -w 20` |
+| **Delete coverage temp**    | Removes the coverage file Codecov cannot parse                |
+| **Upload Apex coverage**    | Uploads the coverage report to Codecov (flag `Apex`)           |
 
-**Dependencias:** `format-lint-lwc-tests` debe completarse exitosamente
+**Dependency:** `format-lint-lwc-tests` must complete successfully first.
 
 ---
 
 ## Workflow: CI on PR (Pull Requests)
 
-**Archivos:** `.github/workflows/ci-pr.yml`
+**File:** `.github/workflows/ci-pr.yml`
 
-Se ejecuta cuando se abre, modifica o reabre un Pull Request.
+Runs when a Pull Request is opened, synchronized (new commits pushed), or reopened. It can also be triggered manually via `workflow_dispatch`.
 
-### Jobs del Pipeline CI on PR
+### CI on PR Pipeline Jobs
 
 #### 1. **add-labels** 🏷️
 
-Añade etiquetas automáticas al PR basado en el nombre de la rama.
+Automatically adds a label to the PR based on the branch's path prefix (the segment before the first `/`).
 
-| Prefijo | Etiqueta    |
-| ------- | ----------- |
-| `enh_`  | enhancement |
-| `mod_`  | module      |
-| `proj_` | project     |
+| Branch prefix   | Label added   |
+| --------------- | ------------- |
+| `enhancement/`   | `enhancement` |
+| `module/`        | `module`      |
+| `project/`       | `project`     |
+| `dependencies/`  | `dependencies`|
 
-**Ejemplo:** rama `enh_new-feature` → agrega etiqueta `enhancement`
+**Example:** branch `enhancement/new-feature` → adds the `enhancement` label. Any other prefix is skipped (no label is added).
 
 #### 2. **update-desc** 📝
 
-Actualiza la descripción del PR con un listado de commits incluidos.
+Updates the PR description with the list of commits included in the PR. Depends on `add-labels`.
 
-| Paso                      | Descripción                               |
-| ------------------------- | ----------------------------------------- |
-| **Checkout**              | Descarga el código                        |
-| **Update PR description** | Obtiene commits y genera lista formateada |
+| Step                       | Description                                              |
+| --------------------------- | ---------------------------------------------------------- |
+| **Checkout**                 | Checks out the code                                          |
+| **Update PR description**    | Uses the GitHub CLI (`gh`) to fetch the PR commits and rewrite the PR body with a formatted list |
 
-**Dependencias:** `add-labels`
-
-**Output:** Añade lista de commits con formato:
+**Output:** Replaces the PR body with a formatted commit list:
 
 ```
 Commits in the PR:
@@ -94,41 +93,48 @@ Commits in the PR:
 
 #### 3. **format-lint-lwc-tests** 🧹
 
-Igual que en el workflow CI, valida código JavaScript y LWC.
+Same job as in the `CI` workflow: validates JavaScript/LWC code (Prettier, ESLint, Jest, Codecov upload).
 
 #### 4. **developer-org-test** 🧪
 
-Igual que en el workflow CI, valida código Apex y ejecuta pruebas.
+Same intent as in the `CI` workflow (Apex PMD scan, Dev Hub authentication, Apex tests, Codecov upload), but adapted for PR validation:
 
-**Dependencias:** `format-lint-lwc-tests`
+| Step                       | Description                                                                                       |
+| --------------------------- | --------------------------------------------------------------------------------------------------- |
+| **Apex PMD scan**            | Only runs if `.cls` files exist under `force-app/main/default/classes`; otherwise it is skipped     |
+| **Run Apex tests**            | Uses `sf project deploy validate --source-dir force-app --results-dir ./tests/apex --coverage-formatters json -w 20`, and only runs if Apex classes exist |
 
----
+**Dependency:** `format-lint-lwc-tests` must complete successfully first.
 
-## Requisitos y Secretos
-
-### Secretos Requeridos
-
-Para que los workflows funcionen correctamente, debe configurar estos secretos en GitHub:
-
-| Secreto           | Descripción                            | Cómo obtenerlo                                |
-| ----------------- | -------------------------------------- | --------------------------------------------- |
-| `DEVHUB_SFDX_URL` | URL de autenticación SFDX para DevHub  | `sf org display --json` + codificar en base64 |
-| `CODECOV_TOKEN`   | Token para subir reportes de cobertura | [Codecov.io](https://codecov.io)              |
-| `GH_PAT`          | Personal Access Token (si se necesita) | Generado en GitHub Settings                   |
-
-### Variables de Entorno
-
-- `GH_TOKEN`: Token para GitHub CLI (usa `${{ github.token }}` automáticamente)
-- `GITHUB_TOKEN`: Token automático de GitHub Actions
+> **Note:** `ci-pr.yml` guards the PMD scan and Apex test steps with an existence check for `.cls` files, and uses `sf project deploy validate` (a source-deploy dry run) instead of the `sf apex test run` command used in `ci.yml`. This makes the PR pipeline usable on branches/PRs that don't touch Apex code.
 
 ---
 
-## Flujo de Ejecución
+## Requirements and Secrets
 
-### En Push a Master
+### Required Secrets
+
+For the workflows to run successfully, configure these secrets in the repository:
+
+| Secret             | Description                                    | How to obtain it                                    |
+| ------------------- | ------------------------------------------------ | ------------------------------------------------------ |
+| `DEVHUB_SFDX_URL`   | SFDX auth URL for the Dev Hub                    | `sf org display --json` (verbose) and store the `sfdxAuthUrl` value |
+| `CODECOV_TOKEN`     | Token to upload coverage reports                  | [Codecov.io](https://codecov.io)                         |
+| `GH_PAT`            | Personal Access Token used by `update-desc` to edit the PR body | Generated under GitHub Settings → Developer settings    |
+
+### Environment Variables
+
+- `GH_TOKEN`: Token for the GitHub CLI, set from `${{ secrets.GH_PAT }}` in `update-desc`
+- `GITHUB_TOKEN`: Automatic token provided by GitHub Actions, used by `add-labels`
+
+---
+
+## Execution Flow
+
+### On Push to Master
 
 ```
-master push
+push to master
     ↓
 [format-lint-lwc-tests]
     ├─ Prettier formatting
@@ -138,106 +144,108 @@ master push
     ↓
 [developer-org-test]
     ├─ Apex PMD scan
-    ├─ Apex tests
+    ├─ Apex tests (sf apex test run)
     └─ Upload Apex coverage
 ```
 
-### En Pull Request
+### On Pull Request
 
 ```
-Pull Request abierto
+Pull Request opened / synchronized / reopened
     ↓
 [add-labels]
-    ├─ Analiza nombre de rama
-    └─ Agrega etiqueta
+    ├─ Reads the branch path prefix
+    └─ Adds the matching label
     ↓
 [update-desc]
-    ├─ Obtiene commits
-    └─ Actualiza descripción
+    ├─ Fetches commits via gh CLI
+    └─ Rewrites the PR description
     ↓
 [format-lint-lwc-tests]
-    └─ Mismo que en CI
+    └─ Same as in CI
     ↓
 [developer-org-test]
-    └─ Mismo que en CI
+    ├─ Apex PMD scan (skipped if no Apex classes)
+    └─ Apex tests via sf project deploy validate (skipped if no Apex classes)
 ```
 
 ---
 
-## Herramientas Utilizadas
+## Tools Used
 
-### Análisis de Código
+### Code Analysis
 
-| Herramienta  | Propósito                   | Configuración |
-| ------------ | --------------------------- | ------------- |
-| **Prettier** | Formatea código JavaScript  | `.prettierrc` |
-| **ESLint**   | Linta código JavaScript/LWC | `.eslintrc`   |
-| **PMD**      | Analiza estático Apex       | `ruleset.xml` |
+| Tool         | Purpose                            | Configuration                                                 |
+| ------------- | ------------------------------------ | ---------------------------------------------------------------- |
+| **Prettier**  | Formats JavaScript and metadata files | `.prettierrc` / `.prettierignore`                                |
+| **ESLint**    | Lints LWC/Aura JavaScript             | `force-app/main/default/lwc/.eslintrc.json`, `force-app/main/default/aura/.eslintrc.json` |
+| **PMD**       | Static analysis for Apex              | `ruleset.xml`                                                    |
 
 ### Testing
 
-| Herramienta        | Propósito                |
-| ------------------ | ------------------------ |
-| **Jest**           | Pruebas unitarias de LWC |
-| **Salesforce CLI** | Pruebas de Apex          |
+| Tool                | Purpose                    |
+| -------------------- | ----------------------------- |
+| **Jest (sfdx-lwc-jest)** | LWC unit tests             |
+| **Salesforce CLI**       | Apex tests / deploy validation |
 
-### Cobertura
+### Coverage
 
-- **Codecov.io** - Repositorio central de reportes de cobertura
-- Flags: `LWC` y `Apex` para separar reportes
+- **Codecov.io** - Central repository for coverage reports
+- Flags: `LWC` and `Apex` to keep the reports separate
 
 ---
 
-## Monitoreo y Debugging
+## Monitoring and Debugging
 
-### Ver logs del workflow
+### Viewing workflow logs
 
-1. Ir a **Actions** en el repositorio
-2. Seleccionar el workflow ejecutado
-3. Hacer clic en el job para ver detalles
-4. Expandir pasos individuales para ver logs
+1. Go to the **Actions** tab in the repository
+2. Select the workflow run
+3. Click on the job to see its details
+4. Expand individual steps to see logs
 
-### Problemas Comunes
+### Common Issues
 
 #### ❌ "Missing DEVHUB_SFDX_URL secret"
 
-- **Causa:** Secreto no configurado
-- **Solución:** Añadir `DEVHUB_SFDX_URL` en Settings → Secrets
+- **Cause:** The secret is not configured (or the workflow is running from a fork, which doesn't have access to repository secrets)
+- **Solution:** Add `DEVHUB_SFDX_URL` under Settings → Secrets and variables → Actions
 
 #### ❌ "Cache not found"
 
-- **Causa:** Primera ejecución o cambio en `package-lock.json`
-- **Solución:** Esperado, se generará cache en próxima ejecución
+- **Cause:** First run, or `package-lock.json` changed
+- **Solution:** Expected — the cache will be generated on the next run
 
-#### ❌ "No LWC components found"
+#### ❌ "No Apex classes found to scan" / Apex steps skipped in `ci-pr.yml`
 
-- **Causa:** Sin archivos LWC en `force-app/main/default/lwc/`
-- **Solución:** Se salta paso, no es error crítico
+- **Cause:** No `.cls` files under `force-app/main/default/classes`
+- **Solution:** Expected behavior — not a critical error, the PMD scan and Apex tests are simply skipped for that PR
 
 ---
 
-## Buenas Prácticas
+## Best Practices
 
-### ✅ Nomenclatura de Ramas
+### ✅ Branch Naming
 
-- `enh_nueva-funcionalidad` → Se etiqueta como `enhancement`
-- `mod_refactor-componente` → Se etiqueta como `module`
-- `proj_nuevo-proyecto` → Se etiqueta como `project`
+- `enhancement/new-feature` → labeled as `enhancement`
+- `module/component-refactor` → labeled as `module`
+- `project/new-project` → labeled as `project`
+- `dependencies/package-bump` → labeled as `dependencies`
 
 ### ✅ Commits
 
-- Escribir mensajes descriptivos
-- Se mostrarán automáticamente en descripción de PR
+- Write descriptive commit messages
+- They will automatically show up in the PR description
 
-### ✅ Antes de Push
+### ✅ Before Pushing
 
-- Ejecutar localmente: `npm run prettier:verify`
-- Ejecutar localmente: `npm run lint`
-- Ejecutar localmente: `npm run test:unit:coverage`
+- Run locally: `npm run prettier:verify`
+- Run locally: `npm run lint`
+- Run locally: `npm run test:unit:coverage`
 
 ---
 
-## Referencias
+## References
 
 - [GitHub Actions Documentation](https://docs.github.com/en/actions)
 - [Salesforce CLI Documentation](https://developer.salesforce.com/docs/atlas.en-us.sfdx_cli_reference.meta/sfdx_cli_reference/)
